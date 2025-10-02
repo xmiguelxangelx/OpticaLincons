@@ -1,0 +1,43 @@
+﻿@model IEnumerable<optica.Models.Producto>
+
+@{
+    ViewData["Title"] = "Productos Activos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Productos Activos</h2>
+    <div>
+        <a class="btn btn-primary" asp-action="Create">Crear nuevo</a>
+        <a class="btn btn-secondary" asp-action="Inactivos">Ver inactivos</a>
+    </div>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Activo</th>
+            <th style="width:200px"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Nombre</td>
+                <td>@p.Descripcion</td>
+                <td>@p.Precio</td>
+                <td>@p.Stock</td>
+                <td>@(p.Activo ? "Sí" : "No")</td>
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@p.IdProducto" class="btn btn-sm btn-warning">Editar</a>
+                    <a asp-action="Details" asp-route-id="@p.IdProducto" class="btn btn-sm btn-info">Detalles</a>
+                    <a asp-action="Delete" asp-route-id="@p.IdProducto" class="btn btn-sm btn-danger">Inactivar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

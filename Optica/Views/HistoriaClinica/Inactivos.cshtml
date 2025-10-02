@@ -1,0 +1,41 @@
+﻿@model IEnumerable<optica.Models.HistoriaClinica>
+
+@{
+    ViewData["Title"] = "Historias Clínicas Inactivas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Historias Clínicas Inactivas</h2>
+    <div>
+        <a class="btn btn-primary" asp-action="Index">Ver activas</a>
+    </div>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th># Historia</th>
+            <th>Fecha de creación</th>
+            <th>Estado</th>
+            <th style="width:200px"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.IdHistoriaClinica</td>
+                <td>@(h.FechaCreacion?.ToString("yyyy-MM-dd") ?? "-")</td>
+                <td>@(h.Activo ? "Activo" : "Inactivo")</td>
+                <td class="text-end">
+                    <form asp-action="Activate" asp-route-id="@h.IdHistoriaClinica" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-success"
+                                onclick="return confirm('¿Seguro que deseas reactivar esta historia clínica?');">
+                            Reactivar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

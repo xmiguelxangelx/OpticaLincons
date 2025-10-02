@@ -1,0 +1,43 @@
+﻿@model optica.Models.Persona
+
+@{
+    ViewData["Title"] = "Inactivar persona";
+}
+
+<h2>Inactivar persona</h2>
+<hr />
+
+<div class="alert alert-warning">
+    <strong>¿Está seguro que desea inactivar este registro?</strong>
+    <p>La persona no será eliminada, solo quedará marcada como inactiva.</p>
+</div>
+
+<div class="card shadow-sm p-4 mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TipoDocumento)</dt>
+        <dd class="col-sm-9">@Model.TipoDocumento</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Documento)</dt>
+        <dd class="col-sm-9">@Model.Documento</dd>
+
+        <dt class="col-sm-3">Nombre completo</dt>
+        <dd class="col-sm-9">
+            @($"{Model.PrimerNombre ?? ""} {Model.SegundoNombre ?? ""} {Model.PrimerApellido ?? ""} {Model.SegundoApellido ?? ""}".Replace("  ", " "))
+        </dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Correo)</dt>
+        <dd class="col-sm-9">@Model.Correo ?? "-"</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Telefono)</dt>
+        <dd class="col-sm-9">@Model.Telefono?.ToString() ?? "-"</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Direccion)</dt>
+        <dd class="col-sm-9">@Model.Direccion ?? "-"</dd>
+    </dl>
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="IdPersona" />
+    <button type="submit" class="btn btn-danger">Confirmar inactivación</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

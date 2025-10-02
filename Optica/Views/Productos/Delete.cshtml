@@ -1,0 +1,34 @@
+@model optica.Models.Producto
+
+@{
+    ViewData["Title"] = "Inactivar Producto";
+}
+
+<h2>Inactivar Producto</h2>
+<hr />
+
+<div class="alert alert-warning">
+    <strong>¿Está seguro que desea inactivar este producto?</strong>
+</div>
+
+<div class="card shadow-sm p-4 mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">Nombre</dt>
+        <dd class="col-sm-9">@Model.Nombre</dd>
+
+        <dt class="col-sm-3">Descripción</dt>
+        <dd class="col-sm-9">@Model.Descripcion</dd>
+
+        <dt class="col-sm-3">Precio</dt>
+        <dd class="col-sm-9">@Model.Precio</dd>
+
+        <dt class="col-sm-3">Stock</dt>
+        <dd class="col-sm-9">@Model.Stock</dd>
+    </dl>
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="IdProducto" />
+    <button type="submit" class="btn btn-danger">Confirmar inactivación</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
