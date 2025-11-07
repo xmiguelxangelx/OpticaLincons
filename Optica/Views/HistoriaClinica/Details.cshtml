@@ -1,23 +1,22 @@
-@model optica.Models.HistoriaClinica
+@model Optica.Models.HistoriaClinica
 
 @{
-    ViewData["Title"] = "Detalles Historia Clínica";
+    ViewData["Title"] = "Detalle Historia Clínica";
 }
 
-<h2>Detalles Historia Clínica</h2>
+<h2>@ViewData["Title"]</h2>
+
+<dl class="row">
+    <dt class="col-sm-3"># Historia</dt>
+    <dd class="col-sm-9">@Model.IdHistoriaClinica</dd>
+
+    <dt class="col-sm-3">Fecha de creación</dt>
+    <dd class="col-sm-9">@string.Format("{0:yyyy-MM-dd}", Model.FechaCreacion)</dd>
+
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@((Model.Activo) ? "Activo" : "Inactivo")</dd>
+</dl>
 
 <div>
-    <dl class="row">
-        <dt class="col-sm-2"># Historia</dt>
-        <dd class="col-sm-10">@Model.IdHistoriaClinica</dd>
-
-        <dt class="col-sm-2">Fecha de creación</dt>
-        <dd class="col-sm-10">@Model.FechaCreacion?.ToString("yyyy-MM-dd")</dd>
-
-        <dt class="col-sm-2">Estado</dt>
-        <dd class="col-sm-10">@(Model.Activo ? "Activo" : "Inactivo")</dd>
-    </dl>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
 </div>
-
-<a asp-action="Edit" asp-route-id="@Model.IdHistoriaClinica" class="btn btn-warning">Editar</a>
-<a asp-action="Index" class="btn btn-secondary">Volver</a>

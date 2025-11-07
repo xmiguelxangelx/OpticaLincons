@@ -1,37 +1,39 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using optica.Models;
+using Optica.Models;
+using System.Linq;
+using System.Threading.Tasks;
 
-namespace optica.Controllers
+namespace Optica.Controllers
 {
     public class PersonasController : Controller
     {
         private readonly OpticaContext _context;
-        private readonly UserManager<IdentityUser> _userManager;
-        private readonly RoleManager<IdentityRole> _roleManager;
 
-        public PersonasController(OpticaContext context,
-                                  UserManager<IdentityUser> userManager,
-                                  RoleManager<IdentityRole> roleManager)
+        public PersonasController(OpticaContext context)
         {
             _context = context;
-            _userManager = userManager;
-            _roleManager = roleManager;
         }
 
-        // GET: Personas
-        public async Task<IActionResult> Index()
+        // GET: Personas (Activos/Inactivos)
+        public async Task<IActionResult> Index(bool mostrarInactivos = false)
         {
-            return View(await _context.Persona.ToListAsync());
+            var personas = await _context.Personas
+                .Where(p => mostrarInactivos ? !p.Activo : p.Activo)
+                .AsNoTracking()
+                .ToListAsync();
+
+            ViewData["MostrarInactivos"] = mostrarInactivos;
+            return View(personas);
         }
 
         // GET: Personas/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(long? id)
         {
             if (id == null) return NotFound();
 
-            var persona = await _context.Persona.FirstOrDefaultAsync(m => m.IdPersona == id);
+            var persona = await _context.Personas
+                .FirstOrDefaultAsync(m => m.IdPersona == id);
             if (persona == null) return NotFound();
 
             return View(persona);
@@ -40,62 +42,44 @@ namespace optica.Controllers
         // GET: Personas/Create
         public IActionResult Create()
         {
+            ViewBag.TiposDocumento = new[] { "CC", "TI", "CE" };
+            ViewBag.Roles = new[] { "Administrador", "Empleado", "Optometra", "Cliente" };
             return View();
         }
 
         // POST: Personas/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("IdPersona,TipoDocumento,Documento,PrimerNombre,SegundoNombre,PrimerApellido,SegundoApellido,Correo,Telefono,Direccion,FechaNacimiento,Activo,Rol")] Persona persona)
+        public async Task<IActionResult> Create([Bind("IdPersona,TipoDocumento,Documento,PrimerNombre,SegundoNombre,PrimerApellido,SegundoApellido,Correo,Clave,Telefono,Direccion,FechaNacimiento,Activo,Rol")] Persona persona)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(persona);
                 await _context.SaveChangesAsync();
-
-                // 🔗 Sincronizar con Identity
-                var user = await _userManager.FindByEmailAsync(persona.Correo);
-                if (user == null)
-                {
-                    user = new IdentityUser
-                    {
-                        UserName = persona.Correo,
-                        Email = persona.Correo,
-                        EmailConfirmed = true
-                    };
-                    await _userManager.CreateAsync(user, "Password123*");
-                }
-
-                if (!await _roleManager.RoleExistsAsync(persona.Rol.ToString()))
-                {
-                    await _roleManager.CreateAsync(new IdentityRole(persona.Rol.ToString()));
-                }
-
-                if (!await _userManager.IsInRoleAsync(user, persona.Rol.ToString()))
-                {
-                    await _userManager.AddToRoleAsync(user, persona.Rol.ToString());
-                }
-
                 return RedirectToAction(nameof(Index));
             }
+            ViewBag.TiposDocumento = new[] { "CC", "TI", "CE" };
+            ViewBag.Roles = new[] { "Administrador", "Empleado", "Optometra", "Cliente" };
             return View(persona);
         }
 
         // GET: Personas/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(long? id)
         {
             if (id == null) return NotFound();
 
-            var persona = await _context.Persona.FindAsync(id);
+            var persona = await _context.Personas.FindAsync(id);
             if (persona == null) return NotFound();
 
+            ViewBag.TiposDocumento = new[] { "CC", "TI", "CE" };
+            ViewBag.Roles = new[] { "Administrador", "Empleado", "Optometra", "Cliente" };
             return View(persona);
         }
 
         // POST: Personas/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("IdPersona,TipoDocumento,Documento,PrimerNombre,SegundoNombre,PrimerApellido,SegundoApellido,Correo,Telefono,Direccion,FechaNacimiento,Activo,Rol")] Persona persona)
+        public async Task<IActionResult> Edit(long id, [Bind("IdPersona,TipoDocumento,Documento,PrimerNombre,SegundoNombre,PrimerApellido,SegundoApellido,Correo,Clave,Telefono,Direccion,FechaNacimiento,Activo,Rol")] Persona persona)
         {
             if (id != persona.IdPersona) return NotFound();
 
@@ -105,58 +89,61 @@ namespace optica.Controllers
                 {
                     _context.Update(persona);
                     await _context.SaveChangesAsync();
-
-                    // 🔗 Actualizar en Identity
-                    var user = await _userManager.FindByEmailAsync(persona.Correo);
-                    if (user != null)
-                    {
-                        var rolesActuales = await _userManager.GetRolesAsync(user);
-                        await _userManager.RemoveFromRolesAsync(user, rolesActuales);
-
-                        if (!await _roleManager.RoleExistsAsync(persona.Rol.ToString()))
-                        {
-                            await _roleManager.CreateAsync(new IdentityRole(persona.Rol.ToString()));
-                        }
-
-                        await _userManager.AddToRoleAsync(user, persona.Rol.ToString());
-                    }
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!_context.Persona.Any(e => e.IdPersona == persona.IdPersona))
+                    if (!_context.Personas.Any(e => e.IdPersona == persona.IdPersona))
                         return NotFound();
                     else
                         throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
+            ViewBag.TiposDocumento = new[] { "CC", "TI", "CE" };
+            ViewBag.Roles = new[] { "Administrador", "Empleado", "Optometra", "Cliente" };
             return View(persona);
         }
 
         // GET: Personas/Delete/5
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(long? id)
         {
             if (id == null) return NotFound();
 
-            var persona = await _context.Persona.FirstOrDefaultAsync(m => m.IdPersona == id);
+            var persona = await _context.Personas
+                .FirstOrDefaultAsync(m => m.IdPersona == id);
             if (persona == null) return NotFound();
 
             return View(persona);
         }
 
-        // POST: Personas/Delete/5
+        // POST: Personas/Delete/5 → ahora solo inactiva
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(long id)
         {
-            var persona = await _context.Persona.FindAsync(id);
+            var persona = await _context.Personas.FindAsync(id);
             if (persona != null)
             {
-                _context.Persona.Remove(persona);
+                persona.Activo = false;
+                _context.Update(persona);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Personas/Activate/5 → activa una persona inactiva
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Activate(long id)
+        {
+            var persona = await _context.Personas.FindAsync(id);
+            if (persona != null)
+            {
+                persona.Activo = true;
+                _context.Update(persona);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Index), new { mostrarInactivos = true });
         }
     }
 }

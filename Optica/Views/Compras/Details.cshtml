@@ -1,18 +1,39 @@
-@model optica.Models.Compra
+﻿@model Optica.Models.Compra
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalles de la Compra";
 }
 
-<h1>Details</h1>
+<h2>Detalles de la Compra</h2>
 
-<div>
-    <h4>Compra</h4>
-    <hr />
-    <dl class="row">
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdCompra">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<dl class="row">
+    <dt class="col-sm-2">Fecha</dt>
+    <dd class="col-sm-10">@Model.FechaCompra.ToString("yyyy-MM-dd")</dd> <!-- ✅ corrección -->
+
+    <dt class="col-sm-2">Proveedor</dt>
+    <dd class="col-sm-10">@Model.Proveedor?.Nombre</dd>
+
+    <dt class="col-sm-2">Producto</dt>
+    <dd class="col-sm-10">@Model.Producto?.Nombre</dd>
+
+    <dt class="col-sm-2">Cantidad</dt>
+    <dd class="col-sm-10">@Model.Cantidad</dd>
+
+    <dt class="col-sm-2">Precio Unitario</dt>
+    <dd class="col-sm-10">@Model.PrecioUnitario.ToString("N2")</dd> <!-- ✅ formato -->
+
+    <dt class="col-sm-2">Total</dt>
+    <dd class="col-sm-10">@Model.Total.ToString("N2")</dd> <!-- ✅ formato -->
+
+    <dt class="col-sm-2">Método Pago</dt>
+    <dd class="col-sm-10">@Model.MetodoPago</dd>
+
+    <dt class="col-sm-2">Estado</dt>
+    <dd class="col-sm-10">@Model.Estado</dd>
+
+    <dt class="col-sm-2">Observaciones</dt>
+    <dd class="col-sm-10">@Model.Observaciones</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.IdCompra" class="btn btn-warning">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

@@ -1,29 +1,53 @@
-@model optica.Models.Venta
-
+@model Optica.Models.Venta
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar venta";
 }
 
-<h1>Edit</h1>
+<h2>Editar venta</h2>
 
-<h4>Venta</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="IdVenta" />
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="IdVenta" />
+
+    <div class="mb-3">
+        <label asp-for="Fecha" class="form-label"></label>
+        <input asp-for="Fecha" class="form-control" type="date" />
+        <span asp-validation-for="Fecha" class="text-danger"></span>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="mb-3">
+        <label asp-for="Total" class="form-label"></label>
+        <input asp-for="Total" class="form-control" />
+        <span asp-validation-for="Total" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Abono" class="form-label"></label>
+        <input asp-for="Abono" class="form-control" />
+        <span asp-validation-for="Abono" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FechaEntrega" class="form-label"></label>
+        <input asp-for="FechaEntrega" class="form-control" type="date" />
+        <span asp-validation-for="FechaEntrega" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IdUsuarioPaciente" class="form-label"></label>
+        <input asp-for="IdUsuarioPaciente" class="form-control" />
+        <span asp-validation-for="IdUsuarioPaciente" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IdUsuarioEmpleado" class="form-label"></label>
+        <input asp-for="IdUsuarioEmpleado" class="form-control" />
+        <span asp-validation-for="IdUsuarioEmpleado" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

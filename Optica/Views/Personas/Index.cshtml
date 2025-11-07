@@ -1,54 +1,73 @@
-﻿@model IEnumerable<optica.Models.Persona>
+﻿@model IEnumerable<Optica.Models.Persona>
 
 @{
-    ViewData["Title"] = "Personas Activas";
+    var mostrarInactivos = ViewData["MostrarInactivos"] as bool? ?? false;
+    ViewData["Title"] = mostrarInactivos ? "Personas Inactivas" : "Personas Activas";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Personas Activas</h2>
-    <div>
-        <a class="btn btn-primary" asp-action="Create">Crear nueva</a>
-        <a class="btn btn-secondary" asp-action="Inactivos">Ver inactivas</a>
-    </div>
+<h2>@ViewData["Title"]</h2>
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-primary">Crear nueva persona</a>
+
+    @if (mostrarInactivos)
+    {
+        <a asp-action="Index" asp-route-mostrarInactivos="false" class="btn btn-success">Ver Activos</a>
+    }
+    else
+    {
+        <a asp-action="Index" asp-route-mostrarInactivos="true" class="btn btn-danger">Ver Inactivos</a>
+    }
 </div>
 
-<table class="table table-striped table-hover">
+<table class="table table-striped">
     <thead>
         <tr>
-            <th>Tipo de documento</th>
-            <th>Número de documento</th>
-            <th>Nombre completo</th>
+            <th>Id</th>
+            <th>Tipo Documento</th>
+            <th>Documento</th>
+            <th>Primer Nombre</th>
+            <th>Primer Apellido</th>
             <th>Correo</th>
             <th>Teléfono</th>
-            <th>Dirección</th>
-            <th>Fecha de nacimiento</th>
-            <th>Rol</th> <!-- 👈 Nueva columna -->
-            <th style="width:200px"></th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var p in Model)
+        @foreach (var item in Model)
         {
             <tr>
-                <td>@p.TipoDocumento</td>
-                <td>@p.Documento</td>
+                <td>@item.IdPersona</td>
+                <td>@item.TipoDocumento</td>
+                <td>@item.Documento</td>
+                <td>@item.PrimerNombre</td>
+                <td>@item.PrimerApellido</td>
+                <td>@item.Correo</td>
+                <td>@item.Telefono</td>
+                <td>@item.Rol</td>
+                <td>@(item.Activo ? "Activo" : "Inactivo")</td>
                 <td>
-                    @($"{p.PrimerNombre ?? ""} {p.SegundoNombre ?? ""} {p.PrimerApellido ?? ""} {p.SegundoApellido ?? ""}".Replace("  ", " "))
-                </td>
-                <td>@(p.Correo ?? "-")</td>
-                <td>@(p.Telefono?.ToString() ?? "-")</td>
-                <td>@(p.Direccion ?? "-")</td>
-                <td>@(p.FechaNacimiento?.ToString("yyyy-MM-dd") ?? "-")</td>
-                <td>@p.Rol</td> <!-- 👈 Mostrar el enum Rol -->
-                <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@p.IdPersona" class="btn btn-sm btn-warning">Editar</a>
-                    <a asp-action="Details" asp-route-id="@p.IdPersona" class="btn btn-sm btn-info">Detalles</a>
-                    <form asp-action="Delete" asp-route-id="@p.IdPersona" method="post" style="display:inline;">
-                        <button type="submit" class="btn btn-sm btn-danger"
-                                onclick="return confirm('¿Seguro que deseas inactivar esta persona?');">
-                            Inactivar
-                        </button>
-                    </form>
+                    <a asp-action="Edit" asp-route-id="@item.IdPersona" class="btn btn-warning btn-sm">Editar</a> |
+                    <a asp-action="Details" asp-route-id="@item.IdPersona" class="btn btn-info btn-sm">Detalles</a> |
+
+                    @if (item.Activo)
+                    {
+                        <form asp-action="Delete" asp-route-id="@item.IdPersona" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que deseas inactivar esta persona?');">
+                                Inactivar
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Activate" asp-route-id="@item.IdPersona" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('¿Seguro que deseas activar esta persona?');">
+                                Activar
+                            </button>
+                        </form>
+                    }
                 </td>
             </tr>
         }

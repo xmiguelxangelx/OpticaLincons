@@ -1,29 +1,37 @@
-@model IEnumerable<optica.Models.Cita>
-
+@model IEnumerable<Optica.Models.Cita>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Lista de Citas";
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
+<h1>Citas</h1>
+<p><a asp-action="Create" class="btn btn-primary">Nueva Cita</a></p>
+<table class="table table-bordered">
     <thead>
         <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+            <th>Paciente</th>
+            <th>Historia Clínica</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdCita">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdCita">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdCita">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                @item.Fecha?.ToString("dd/MM/yyyy")
+                <td>@item.Hora</td>
+                <td>@item.Motivo</td>
+                <td>@item.Estado</td>
+                <td>@item.IdUsuarioPaciente</td>
+                <td>@item.IdHistoriaClinica</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdCita" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.IdCita" class="btn btn-info btn-sm">Detalles</a>
+                    <a asp-action="Delete" asp-route-id="@item.IdCita" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

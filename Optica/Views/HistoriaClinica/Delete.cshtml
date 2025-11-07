@@ -1,25 +1,16 @@
-@model optica.Models.HistoriaClinica
-
+@model Optica.Models.HistoriaClinica
 @{
-    ViewData["Title"] = "Inactivar Historia Clínica";
+    ViewData["Title"] = "Eliminar Historia Clínica";
 }
-
-<h2>Inactivar Historia Clínica</h2>
-
-<h3>¿Seguro que deseas inactivar esta historia clínica?</h3>
-
-<div>
-    <dl class="row">
-        <dt class="col-sm-2"># Historia</dt>
-        <dd class="col-sm-10">@Model.IdHistoriaClinica</dd>
-
-        <dt class="col-sm-2">Fecha de creación</dt>
-        <dd class="col-sm-10">@Model.FechaCreacion?.ToString("yyyy-MM-dd")</dd>
-    </dl>
-</div>
-
-<form asp-action="Delete" method="post">
+<h1>Eliminar Historia Clínica</h1>
+<h3>¿Está seguro que desea eliminar esta historia?</h3>
+<hr />
+<dl class="row">
+    <dt class="col-sm-2">Fecha Creación</dt>
+    <dd class="col-sm-10">@Model.FechaCreacion</dd>
+</dl>
+<form asp-action="Delete">
     <input type="hidden" asp-for="IdHistoriaClinica" />
-    <button type="submit" class="btn btn-danger">Inactivar</button>
+    <button type="submit" class="btn btn-danger">Eliminar</button>
     <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
 </form>

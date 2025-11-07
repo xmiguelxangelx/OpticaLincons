@@ -1,13 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace optica.Models
+namespace Optica.Models
 {
-    // Nota: El nombre del archivo coincide con el nombre de la tabla SQL
     public class MedioDePago
     {
         [Key]
         public int IdMedioDePago { get; set; }
 
+        [StringLength(45)]
         public string Descripcion { get; set; }
     }
 }

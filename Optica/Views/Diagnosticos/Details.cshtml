@@ -1,42 +1,16 @@
-@model optica.Models.Diagnostico
-
+@model Optica.Models.Diagnostico
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalles del Diagnóstico";
 }
-
-<h1>Details</h1>
-
-<div>
-    <h4>Diagnostico</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FechaEdicion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FechaEdicion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Descripcion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Descripcion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Observaciones)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Observaciones)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdHistoriaclinica)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdHistoriaclinica)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdDiagnostico">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<h1>Detalles del Diagnóstico</h1>
+<hr />
+<dl class="row">
+    <dt class="col-sm-2">Descripción</dt>
+    <dd class="col-sm-10">@Model.Descripcion</dd>
+    <dt class="col-sm-2">Observaciones</dt>
+    <dd class="col-sm-10">@Model.Observaciones</dd>
+    <dt class="col-sm-2">Historia Clínica</dt>
+    <dd class="col-sm-10">@Model.IdHistoriaClinica</dd>
+</dl>
+<a asp-action="Edit" asp-route-id="@Model.IdDiagnostico" class="btn btn-warning">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

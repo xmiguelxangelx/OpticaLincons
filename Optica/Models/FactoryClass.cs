@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace optica.Models
+namespace Optica.Models
 {
     public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<OpticaContext>
     {

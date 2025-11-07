@@ -2,63 +2,59 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace optica.Models
+namespace Optica.Models
 {
     [Table("persona")]
     public class Persona
     {
         [Key]
         [Column("id_persona")]
-        public long IdPersona { get; set; }   // bigint(20) → long en C#
+        public long IdPersona { get; set; }
 
+        [Column("tipo_documento", TypeName = "varchar(20)")]
         [Required]
-        [Column("tipo_documento")]
-        [StringLength(2)] // enum('CC','TI') → máximo 2 caracteres
         public string TipoDocumento { get; set; }
 
+        [Column("documento", TypeName = "varchar(20)")]
         [Required]
-        [Column("documento")]
-        [StringLength(20)]
         public string Documento { get; set; }
 
+        [Column("primer_nombre", TypeName = "varchar(45)")]
         [Required]
-        [Column("primer_nombre")]
-        [StringLength(45)]
         public string PrimerNombre { get; set; }
 
-        [Column("segundo_nombre")]
-        [StringLength(45)]
-        public string SegundoNombre { get; set; }
+        [Column("segundo_nombre", TypeName = "varchar(45)")]
+        public string? SegundoNombre { get; set; }   // ✔ Nullable
 
+        [Column("primer_apellido", TypeName = "varchar(45)")]
         [Required]
-        [Column("primer_apellido")]
-        [StringLength(45)]
         public string PrimerApellido { get; set; }
 
-        [Column("segundo_apellido")]
-        [StringLength(45)]
-        public string SegundoApellido { get; set; }
+        [Column("segundo_apellido", TypeName = "varchar(45)")]
+        public string? SegundoApellido { get; set; } // ✔ Nullable
 
-        [Column("correo")]
-        [StringLength(100)]
+        [Column("correo", TypeName = "varchar(100)")]
+        [Required, EmailAddress]
         public string Correo { get; set; }
 
-        [Column("telefono")]
-        public long? Telefono { get; set; }  // bigint(20) → long?
+        [Column("clave", TypeName = "varchar(255)")]
+        [Required, DataType(DataType.Password)]
+        public string Clave { get; set; }   // 🔑 importante para login
 
-        [Column("direccion")]
-        [StringLength(150)]
-        public string Direccion { get; set; }
+        [Column("telefono", TypeName = "varchar(10)")]
+        public string? Telefono { get; set; }        // ✔ Nullable
 
-        [Column("fecha_nacimiento")]
-        public DateTime? FechaNacimiento { get; set; }
+        [Column("direccion", TypeName = "varchar(150)")]
+        public string? Direccion { get; set; }       // ✔ Nullable
+
+        [Column("fecha_nacimiento", TypeName = "date")]
+        public DateTime? FechaNacimiento { get; set; } // ✔ Nullable
 
         [Column("activo")]
-        public bool Activo { get; set; } = true;
+        public bool Activo { get; set; }
 
+        [Column("rol", TypeName = "varchar(20)")]
         [Required]
-        [Column("rol")]
-        [StringLength(20)] // enum('Administrador','Empleado','Optometra','Cliente')
         public string Rol { get; set; }
     }
 }

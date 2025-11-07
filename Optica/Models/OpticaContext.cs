@@ -1,146 +1,192 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
-namespace optica.Models
+namespace Optica.Models
 {
-    public class OpticaContext : IdentityDbContext<IdentityUser, IdentityRole, string>
+    public class OpticaContext : DbContext
     {
-        public OpticaContext(DbContextOptions<OpticaContext> options) : base(options) { }
+        public OpticaContext(DbContextOptions<OpticaContext> options)
+            : base(options)
+        {
+        }
 
-        // ============================
-        // Tablas de tu dominio
-        // ============================
-        public DbSet<Persona> Persona { get; set; }
-        public DbSet<Usuario> Usuario { get; set; }
-        public DbSet<Perfil> Perfil { get; set; }
-        public DbSet<UsuarioPerfil> UsuarioPerfil { get; set; }
-        public DbSet<HistoriaClinica> HistoriaClinica { get; set; }
-        public DbSet<Cita> Cita { get; set; }
-        public DbSet<Diagnostico> Diagnostico { get; set; }
-        public DbSet<Tratamiento> Tratamiento { get; set; }
-        public DbSet<Venta> Venta { get; set; }
-        public DbSet<MedioDePago> MedioDePago { get; set; }
-        public DbSet<Ventapago> Ventapago { get; set; }
-        public DbSet<ProductoVenta> ProductoVenta { get; set; }
-        public DbSet<Compra> Compra { get; set; }
-        public DbSet<ProductoCompra> ProductoCompra { get; set; }
-        public DbSet<Proveedor> Proveedor { get; set; }
-        public DbSet<ProveedorCompra> ProveedorCompra { get; set; }
-        public DbSet<Producto> Producto { get; set; }  // ✅ agregado
+        // ==== DbSets existentes ====
+        public DbSet<Proveedor> Proveedores { get; set; }
+        public DbSet<Producto> Productos { get; set; }
+        public DbSet<Compra> Compras { get; set; }
+        public DbSet<Venta> Ventas { get; set; }
+        public DbSet<Persona> Personas { get; set; }
+        public DbSet<ProductoVenta> ProductosVenta { get; set; }
+
+        // ==== DbSets agregados ====
+        public DbSet<HistoriaClinica> HistoriaClinicas { get; set; }
+        public DbSet<Diagnostico> Diagnosticos { get; set; }
+        public DbSet<Cita> Citas { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Tablas Identity en minúsculas
-            modelBuilder.Entity<IdentityUser>(b => { b.ToTable("aspnetusers"); });
-            modelBuilder.Entity<IdentityRole>(b => { b.ToTable("aspnetroles"); });
-            modelBuilder.Entity<IdentityUserRole<string>>(b => { b.ToTable("aspnetuserroles"); });
-            modelBuilder.Entity<IdentityUserClaim<string>>(b => { b.ToTable("aspnetuserclaims"); });
-            modelBuilder.Entity<IdentityRoleClaim<string>>(b => { b.ToTable("aspnetroleclaims"); });
-            modelBuilder.Entity<IdentityUserLogin<string>>(b => { b.ToTable("aspnetuserlogins"); });
-            modelBuilder.Entity<IdentityUserToken<string>>(b => { b.ToTable("aspnetusertokens"); });
-
-            // -------- Persona --------
-            modelBuilder.Entity<Persona>(entity =>
+            // ===== Proveedor =====
+            modelBuilder.Entity<Proveedor>(entity =>
             {
-                entity.ToTable("persona");
-                entity.HasKey(p => p.IdPersona);
+                entity.ToTable("proveedor");
 
-                entity.Property(p => p.IdPersona).HasColumnName("id_persona");
-                entity.Property(p => p.TipoDocumento).HasColumnName("tipo_documento");
-                entity.Property(p => p.Documento).HasColumnName("documento");
-                entity.Property(p => p.PrimerNombre).HasColumnName("primer_nombre");
-                entity.Property(p => p.SegundoNombre).HasColumnName("segundo_nombre");
-                entity.Property(p => p.PrimerApellido).HasColumnName("primer_apellido");
-                entity.Property(p => p.SegundoApellido).HasColumnName("segundo_apellido");
-                entity.Property(p => p.Correo).HasColumnName("correo");
-                entity.Property(p => p.Telefono).HasColumnName("telefono");
-                entity.Property(p => p.Direccion).HasColumnName("direccion");
-                entity.Property(p => p.FechaNacimiento).HasColumnName("fecha_nacimiento");
-                entity.Property(p => p.Activo).HasColumnName("activo");
-                entity.Property(p => p.Rol).HasColumnName("rol");
+                entity.HasKey(e => e.IdProveedorNit);
+                entity.Property(e => e.IdProveedorNit).HasColumnName("id_proveedor_nit");
+                entity.Property(e => e.Nombre).HasColumnName("nombre");
+                entity.Property(e => e.Telefono).HasColumnName("telefono");
+                entity.Property(e => e.Correo).HasColumnName("correo");
+                entity.Property(e => e.Direccion).HasColumnName("direccion");
+                entity.Property(e => e.Activo).HasColumnName("activo");
             });
 
-            // -------- Usuario --------
-            modelBuilder.Entity<Usuario>(entity =>
-            {
-                entity.ToTable("usuario");
-                entity.HasKey(u => u.IdUsuario);
-
-                entity.Property(u => u.IdUsuario).HasColumnName("id_usuario");
-                entity.Property(u => u.NombreUsuario).HasColumnName("nombre_usuario");
-                entity.Property(u => u.Clave).HasColumnName("clave");
-                entity.Property(u => u.IdPersona).HasColumnName("id_persona");
-
-                entity.HasOne(u => u.Persona)
-                      .WithMany()
-                      .HasForeignKey(u => u.IdPersona)
-                      .HasConstraintName("fk_u_idpersona")
-                      .OnDelete(DeleteBehavior.Restrict);
-            });
-
-            // -------- Perfil --------
-            modelBuilder.Entity<Perfil>(entity =>
-            {
-                entity.ToTable("perfil");
-                entity.HasKey(p => p.IdPerfil);
-
-                entity.Property(p => p.IdPerfil).HasColumnName("id_perfil");
-                entity.Property(p => p.Nombre).HasColumnName("nombre");
-            });
-
-            // -------- UsuarioPerfil --------
-            modelBuilder.Entity<UsuarioPerfil>(entity =>
-            {
-                entity.ToTable("usuario_perfil");
-                entity.HasKey(up => up.IdUsuarioPerfil);
-
-                entity.Property(up => up.IdUsuarioPerfil).HasColumnName("id_usuarioperfil");
-                entity.Property(up => up.IdUsuario).HasColumnName("id_usuario");
-                entity.Property(up => up.IdPerfil).HasColumnName("id_perfil");
-
-                entity.HasOne(up => up.Usuario)
-                      .WithMany(u => u.UsuarioPerfiles)
-                      .HasForeignKey(up => up.IdUsuario)
-                      .HasConstraintName("fk_up_idusuario")
-                      .OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(up => up.Perfil)
-                      .WithMany(p => p.UsuarioPerfiles)
-                      .HasForeignKey(up => up.IdPerfil)
-                      .HasConstraintName("fk_up_idperfil")
-                      .OnDelete(DeleteBehavior.Restrict);
-            });
-
-            // -------- Producto --------
+            // ===== Producto =====
             modelBuilder.Entity<Producto>(entity =>
             {
                 entity.ToTable("producto");
-                entity.HasKey(p => p.IdProducto);
 
-                entity.Property(p => p.IdProducto).HasColumnName("id_producto");
-                entity.Property(p => p.Nombre).HasColumnName("nombre");
-                entity.Property(p => p.Descripcion).HasColumnName("descripcion");
-                entity.Property(p => p.Precio).HasColumnName("precio");
-                entity.Property(p => p.Stock).HasColumnName("stock");
-                entity.Property(p => p.Activo).HasColumnName("activo");
+                entity.HasKey(e => e.IdProducto);
+                entity.Property(e => e.IdProducto).HasColumnName("id_producto");
+                entity.Property(e => e.Nombre).HasColumnName("nombre");
+                entity.Property(e => e.Precio).HasColumnName("precio");
+                entity.Property(e => e.Stock).HasColumnName("stock");
+                entity.Property(e => e.Activo).HasColumnName("activo");
+                entity.Property(e => e.FechaActualizacion).HasColumnName("fecha_actualizacion");
             });
 
-            // -------- Otras tablas --------
-            modelBuilder.Entity<HistoriaClinica>().ToTable("historiaclinica");
-            modelBuilder.Entity<Cita>().ToTable("cita");
-            modelBuilder.Entity<Diagnostico>().ToTable("diagnostico");
-            modelBuilder.Entity<Tratamiento>().ToTable("tratamiento");
-            modelBuilder.Entity<Venta>().ToTable("venta");
-            modelBuilder.Entity<MedioDePago>().ToTable("medio_de_pago");
-            modelBuilder.Entity<Ventapago>().ToTable("venta_pago");
-            modelBuilder.Entity<ProductoVenta>().ToTable("producto_venta");
-            modelBuilder.Entity<Compra>().ToTable("compra");
-            modelBuilder.Entity<ProductoCompra>().ToTable("producto_compra");
-            modelBuilder.Entity<Proveedor>().ToTable("proveedor");
-            modelBuilder.Entity<ProveedorCompra>().ToTable("proveedor_compra");
+            // ===== Compra =====
+            modelBuilder.Entity<Compra>(entity =>
+            {
+                entity.ToTable("compra");
+
+                entity.HasKey(e => e.IdCompra);
+                entity.Property(e => e.IdCompra).HasColumnName("id_compra");
+                entity.Property(e => e.FechaCompra).HasColumnName("fecha_compra").HasColumnType("date");
+                entity.Property(e => e.IdProveedor).HasColumnName("id_proveedor");
+                entity.Property(e => e.IdProducto).HasColumnName("id_producto");
+                entity.Property(e => e.Cantidad).HasColumnName("cantidad");
+                entity.Property(e => e.PrecioUnitario).HasColumnName("precio_unitario");
+                entity.Property(e => e.Total).HasColumnName("total");
+                entity.Property(e => e.MetodoPago).HasColumnName("metodo_pago");
+                entity.Property(e => e.Estado).HasColumnName("estado");
+                entity.Property(e => e.Observaciones).HasColumnName("observaciones");
+
+                entity.HasOne(d => d.Proveedor)
+                      .WithMany(p => p.Compras)
+                      .HasForeignKey(d => d.IdProveedor);
+
+                entity.HasOne(d => d.Producto)
+                      .WithMany(p => p.Compras)
+                      .HasForeignKey(d => d.IdProducto);
+            });
+
+            // ===== Venta =====
+            modelBuilder.Entity<Venta>(entity =>
+            {
+                entity.ToTable("venta");
+                entity.HasKey(e => e.IdVenta);
+
+                entity.Property(e => e.IdVenta).HasColumnName("id_venta");
+                entity.Property(e => e.Fecha).HasColumnName("fecha").HasColumnType("date");
+                entity.Property(e => e.Total).HasColumnName("total");
+                entity.Property(e => e.Abono).HasColumnName("abono");
+                entity.Property(e => e.FechaEntrega).HasColumnName("fecha_entrega").HasColumnType("date");
+
+                // 👇 ahora son long en el modelo, compatibles con Persona.IdPersona (long)
+                entity.Property(e => e.IdUsuarioPaciente).HasColumnName("id_usuariopaciente");
+                entity.Property(e => e.IdUsuarioEmpleado).HasColumnName("id_usuarioempleado");
+
+                entity.HasOne(v => v.UsuarioPaciente)
+                      .WithMany()
+                      .HasForeignKey(v => v.IdUsuarioPaciente)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(v => v.UsuarioEmpleado)
+                      .WithMany()
+                      .HasForeignKey(v => v.IdUsuarioEmpleado)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+
+            // ===== ProductoVenta =====
+            modelBuilder.Entity<ProductoVenta>(entity =>
+            {
+                entity.ToTable("producto_venta");
+                entity.HasKey(e => e.IdProductoVenta);
+
+                entity.Property(e => e.IdProductoVenta).HasColumnName("id_productoventa");
+                entity.Property(e => e.IdVenta).HasColumnName("id_venta");
+                entity.Property(e => e.IdProducto).HasColumnName("id_producto");
+                entity.Property(e => e.Cantidad).HasColumnName("cantidad");
+
+                entity.HasOne(e => e.Venta)
+                      .WithMany()
+                      .HasForeignKey(e => e.IdVenta)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Producto)
+                      .WithMany()
+                      .HasForeignKey(e => e.IdProducto)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ===== HistoriaClinica =====
+            modelBuilder.Entity<HistoriaClinica>(entity =>
+            {
+                entity.ToTable("historiaclinica");
+                entity.HasKey(e => e.IdHistoriaClinica);
+
+                entity.Property(e => e.IdHistoriaClinica).HasColumnName("id_historiaclinica");
+                entity.Property(e => e.FechaCreacion).HasColumnName("fecha_creacion").HasColumnType("date");
+                entity.Property(e => e.Activo).HasColumnName("activo");
+            });
+
+            // ===== Diagnostico =====
+            modelBuilder.Entity<Diagnostico>(entity =>
+            {
+                entity.ToTable("diagnostico");
+                entity.HasKey(e => e.IdDiagnostico);
+
+                entity.Property(e => e.IdDiagnostico).HasColumnName("id_diagnostico");
+                entity.Property(e => e.FechaEdicion).HasColumnName("fecha_edicion").HasColumnType("date");
+                entity.Property(e => e.Descripcion).HasColumnName("descripcion");
+                entity.Property(e => e.Observaciones).HasColumnName("observaciones");
+                entity.Property(e => e.IdHistoriaClinica).HasColumnName("id_historiaclinica");
+
+                entity.HasOne(d => d.HistoriaClinica)
+                      .WithMany()
+                      .HasForeignKey(d => d.IdHistoriaClinica);
+            });
+
+            // ===== Cita =====
+            modelBuilder.Entity<Cita>(entity =>
+            {
+                entity.ToTable("cita");
+                entity.HasKey(e => e.IdCita);
+
+                entity.Property(e => e.IdCita).HasColumnName("id_cita");
+                entity.Property(e => e.Fecha).HasColumnName("fecha").HasColumnType("date");
+                entity.Property(e => e.Hora).HasColumnName("hora").HasColumnType("time");
+                entity.Property(e => e.Motivo).HasColumnName("motivo");
+                entity.Property(e => e.Estado).HasColumnName("estado");
+
+                entity.Property(e => e.IdUsuarioPaciente).HasColumnName("id_usuariopaciente");
+                entity.Property(e => e.IdUsuarioEmpleado).HasColumnName("id_usuarioempleado");
+                entity.Property(e => e.IdHistoriaClinica).HasColumnName("id_historiaclinica");
+
+                entity.HasOne(c => c.HistoriaClinica)
+                      .WithMany()
+                      .HasForeignKey(c => c.IdHistoriaClinica);
+
+                entity.HasOne(c => c.UsuarioPaciente)
+                      .WithMany()
+                      .HasForeignKey(c => c.IdUsuarioPaciente);
+
+                entity.HasOne(c => c.UsuarioEmpleado)
+                      .WithMany()
+                      .HasForeignKey(c => c.IdUsuarioEmpleado);
+            });
+
         }
     }
 }

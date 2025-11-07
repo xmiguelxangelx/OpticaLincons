@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace optica.Models
+namespace Optica.Models
 {
     [Table("perfil")]
     public class Perfil

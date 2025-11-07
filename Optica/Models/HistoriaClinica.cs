@@ -2,19 +2,21 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace optica.Models
+namespace Optica.Models
 {
     [Table("historiaclinica")]
     public class HistoriaClinica
     {
         [Key]
         [Column("id_historiaclinica")]
-        public int IdHistoriaClinica { get; set; }   // PK de la tabla
+        public int IdHistoriaClinica { get; set; }
 
-        [Column("fecha_creacion")]
+        [Column("fecha_creacion", TypeName = "date")]
+        [Display(Name = "Fecha de Creación")]
         public DateTime? FechaCreacion { get; set; }
 
-        [Column("activo")]
-        public bool Activo { get; set; } = true;
+        [Column("activo", TypeName = "tinyint(1)")]
+        [Display(Name = "Activo")]
+        public bool Activo { get; set; }
     }
 }

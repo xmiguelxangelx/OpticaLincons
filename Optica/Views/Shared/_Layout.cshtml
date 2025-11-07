@@ -1,6 +1,5 @@
-﻿@using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
 
 <!DOCTYPE html>
 <html lang="es">
@@ -15,7 +14,7 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Óptica</a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Óptica</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                         aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -23,10 +22,16 @@
 
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        @if (SignInManager.IsSignedIn(User))
+
+                        @{
+                            var usuario = HttpContextAccessor.HttpContext.Session.GetString("Usuario");
+                            var rol = HttpContextAccessor.HttpContext.Session.GetString("Rol");
+                        }
+
+                        @if (!string.IsNullOrEmpty(usuario))
                         {
-                            // 🔹 Menú Administrador
-                            if (User.IsInRole("Administrador"))
+                            <!-- 🔹 Mostrar menú según el rol -->
+                            if (rol == "Administrador")
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Personas" asp-action="Index">Personas</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-controller="Productos" asp-action="Index">Productos</a></li>
@@ -37,9 +42,7 @@
                                 <li class="nav-item"><a class="nav-link" asp-controller="HistoriaClinica" asp-action="Index">Historias Clínicas</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-controller="Diagnosticos" asp-action="Index">Diagnósticos</a></li>
                             }
-
-                            // 🔹 Menú Empleado
-                            if (User.IsInRole("Empleado"))
+                            else if (rol == "Empleado")
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Personas" asp-action="Index">Personas</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-controller="Productos" asp-action="Index">Productos</a></li>
@@ -48,33 +51,37 @@
                                 <li class="nav-item"><a class="nav-link" asp-controller="Ventas" asp-action="Index">Ventas</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Citas</a></li>
                             }
-
-                            // 🔹 Menú Optometra
-                            if (User.IsInRole("Optometra"))
+                            else if (rol == "Optometra")
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Citas</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-controller="HistoriaClinica" asp-action="Index">Historias Clínicas</a></li>
                                 <li class="nav-item"><a class="nav-link" asp-controller="Diagnosticos" asp-action="Index">Diagnósticos</a></li>
                             }
-
-                            // 🔹 Menú Cliente
-                            if (User.IsInRole("Cliente"))
+                            else if (rol == "Cliente")
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Mis Citas</a></li>
                             }
 
-                            // 🔹 Logout
+                            <!-- 🔹 Mostrar usuario logueado -->
                             <li class="nav-item">
-                                <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="form-inline">
+                                <span class="navbar-text text-white">Bienvenido, @usuario (@rol)</span>
+                            </li>
+
+                            <!-- 🔹 Logout -->
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="form-inline">
                                     <button type="submit" class="btn btn-link nav-link">Cerrar sesión</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            // 🔹 Usuario no autenticado → mostrar Login
+                            <!-- 🔹 Usuario no autenticado → mostrar Login y Register -->
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Registrarse</a>
                             </li>
                         }
                     </ul>
@@ -91,7 +98,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; @DateTime.Now.Year - Óptica - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            &copy; @DateTime.Now.Year - Óptica - <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </div>
     </footer>
 

@@ -1,13 +1,12 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using optica.Models;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Optica.Models;
 
-namespace optica.Controllers
+namespace Optica.Controllers
 {
-    [Authorize(Roles = "Administrador")]
     public class HistoriaClinicaController : Controller
     {
         private readonly OpticaContext _context;
@@ -17,110 +16,114 @@ namespace optica.Controllers
             _context = context;
         }
 
-        // Mostrar solo historias activas
+        // GET: HistoriaClinica
         public async Task<IActionResult> Index()
         {
-            var historias = await _context.HistoriaClinica
-                .Where(h => h.Activo)
-                .AsNoTracking()
-                .ToListAsync();
-
-            return View(historias);
+            var lista = await _context.HistoriaClinicas
+                                      .AsNoTracking()
+                                      .OrderByDescending(h => h.IdHistoriaClinica)
+                                      .ToListAsync();
+            return View(lista);
         }
 
-        // Ver historias inactivas
-        public async Task<IActionResult> Inactivos()
-        {
-            var historias = await _context.HistoriaClinica
-                .Where(h => !h.Activo)
-                .AsNoTracking()
-                .ToListAsync();
-
-            return View("Index", historias);
-        }
-
-        // Crear
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(HistoriaClinica historiaClinica)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(historiaClinica);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(historiaClinica);
-        }
-
-        // Editar
-        public async Task<IActionResult> Edit(int? id)
+        // GET: HistoriaClinica/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
 
-            var historia = await _context.HistoriaClinica.FindAsync(id);
-            if (historia == null) return NotFound();
+            var hc = await _context.HistoriaClinicas
+                                   .AsNoTracking()
+                                   .FirstOrDefaultAsync(m => m.IdHistoriaClinica == id);
+            if (hc == null) return NotFound();
 
-            return View(historia);
+            return View(hc);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, HistoriaClinica historiaClinica)
+        // GET: HistoriaClinica/Create
+        public IActionResult Create()
         {
-            if (id != historiaClinica.IdHistoriaClinica) return NotFound();
-
-            if (ModelState.IsValid)
+            return View(new HistoriaClinica
             {
-                try
-                {
-                    _context.Update(historiaClinica);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.HistoriaClinica.Any(h => h.IdHistoriaClinica == id))
-                        return NotFound();
-                    else
-                        throw;
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(historiaClinica);
+                FechaCreacion = DateTime.UtcNow.Date,
+                Activo = true
+            });
         }
 
-        // Inactivar en lugar de eliminar
+        // POST: HistoriaClinica/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Create([Bind("IdHistoriaClinica,FechaCreacion,Activo")] HistoriaClinica hc)
         {
-            var historia = await _context.HistoriaClinica.FindAsync(id);
-            if (historia == null) return NotFound();
+            if (!ModelState.IsValid) return View(hc);
 
-            historia.Activo = false;
-            _context.Update(historia);
+            if (hc.FechaCreacion == null || hc.FechaCreacion == default)
+                hc.FechaCreacion = DateTime.UtcNow.Date;
+
+            _context.HistoriaClinicas.Add(hc);
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
 
+        // GET: HistoriaClinica/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var hc = await _context.HistoriaClinicas.FindAsync(id);
+            if (hc == null) return NotFound();
+
+            return View(hc);
+        }
+
+        // POST: HistoriaClinica/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Activate(int id)
+        public async Task<IActionResult> Edit(int id, [Bind("IdHistoriaClinica,FechaCreacion,Activo")] HistoriaClinica hc)
         {
-            var historia = await _context.HistoriaClinica.FindAsync(id);
-            if (historia == null) return NotFound();
+            if (id != hc.IdHistoriaClinica) return NotFound();
+            if (!ModelState.IsValid) return View(hc);
 
-            historia.Activo = true;
-            _context.Update(historia);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.Update(hc);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                var existe = await _context.HistoriaClinicas.AnyAsync(e => e.IdHistoriaClinica == id);
+                if (!existe) return NotFound();
+                throw;
+            }
 
-            return RedirectToAction(nameof(Inactivos));
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: HistoriaClinica/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var hc = await _context.HistoriaClinicas
+                                   .AsNoTracking()
+                                   .FirstOrDefaultAsync(m => m.IdHistoriaClinica == id);
+            if (hc == null) return NotFound();
+
+            return View(hc);
+        }
+
+        // POST: HistoriaClinica/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var hc = await _context.HistoriaClinicas.FindAsync(id);
+            if (hc != null)
+            {
+                _context.HistoriaClinicas.Remove(hc);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

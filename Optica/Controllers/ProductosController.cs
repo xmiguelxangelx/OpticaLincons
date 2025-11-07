@@ -1,13 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using optica.Models;
+using Optica.Models;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace optica.Controllers
+namespace Optica.Controllers
 {
-    [Authorize(Roles = "Administrador")]
     public class ProductosController : Controller
     {
         private readonly OpticaContext _context;
@@ -17,137 +15,104 @@ namespace optica.Controllers
             _context = context;
         }
 
-        // Listar productos activos
+        // GET: Productos
         public async Task<IActionResult> Index()
         {
-            var productos = await _context.Producto
-                .Where(p => p.Activo)
-                .AsNoTracking()
-                .ToListAsync();
-            return View(productos);
+            return View(await _context.Productos.ToListAsync());
         }
 
-        // Listar productos inactivos
-        public async Task<IActionResult> Inactivos()
-        {
-            var productos = await _context.Producto
-                .Where(p => !p.Activo)
-                .AsNoTracking()
-                .ToListAsync();
-            return View(productos);
-        }
-
-        // Ver detalles
+        // GET: Productos/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
 
-            var producto = await _context.Producto
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.IdProducto == id);
+            var producto = await _context.Productos
+                .FirstOrDefaultAsync(m => m.IdProducto == id);
 
             if (producto == null) return NotFound();
 
             return View(producto);
         }
 
-        // Crear (GET)
+        // GET: Productos/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // Crear (POST)
+        // POST: Productos/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Producto producto)
+        public async Task<IActionResult> Create([Bind("IdProducto,FechaActualizacion,Nombre,Stock,Precio,Activo")] Producto producto)
         {
-            if (!ModelState.IsValid)
-                return View(producto);
-
-            _context.Producto.Add(producto);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            if (ModelState.IsValid)
+            {
+                _context.Add(producto);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            return View(producto);
         }
 
-        // Editar (GET)
+        // GET: Productos/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
 
-            var producto = await _context.Producto.FindAsync(id);
+            var producto = await _context.Productos.FindAsync(id);
             if (producto == null) return NotFound();
 
             return View(producto);
         }
 
-        // Editar (POST)
+        // POST: Productos/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Producto producto)
+        public async Task<IActionResult> Edit(int id, [Bind("IdProducto,FechaActualizacion,Nombre,Stock,Precio,Activo")] Producto producto)
         {
             if (id != producto.IdProducto) return NotFound();
 
-            if (!ModelState.IsValid)
-                return View(producto);
-
-            try
+            if (ModelState.IsValid)
             {
-                _context.Update(producto);
-                await _context.SaveChangesAsync();
+                try
+                {
+                    _context.Update(producto);
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!_context.Productos.Any(e => e.IdProducto == producto.IdProducto))
+                        return NotFound();
+                    else
+                        throw;
+                }
+                return RedirectToAction(nameof(Index));
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                var exists = await _context.Producto.AnyAsync(p => p.IdProducto == producto.IdProducto);
-                if (!exists) return NotFound();
-                else throw;
-            }
-
-            return RedirectToAction(nameof(Index));
+            return View(producto);
         }
 
-        // Inactivar (GET)
+        // GET: Productos/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
 
-            var producto = await _context.Producto
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.IdProducto == id);
+            var producto = await _context.Productos
+                .FirstOrDefaultAsync(m => m.IdProducto == id);
 
             if (producto == null) return NotFound();
 
             return View(producto);
         }
 
-        // Inactivar (POST)
-        [HttpPost, ActionName("DeleteConfirmed")]
+        // POST: Productos/Delete/5
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var producto = await _context.Producto.FindAsync(id);
-            if (producto != null)
-            {
-                producto.Activo = false;
-                _context.Producto.Update(producto);
-                await _context.SaveChangesAsync();
-            }
+            var producto = await _context.Productos.FindAsync(id);
+            _context.Productos.Remove(producto);
+            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        // Reactivar
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reactivar(int id)
-        {
-            var producto = await _context.Producto.FindAsync(id);
-            if (producto != null)
-            {
-                producto.Activo = true;
-                _context.Producto.Update(producto);
-                await _context.SaveChangesAsync();
-            }
-            return RedirectToAction(nameof(Inactivos));
         }
     }
 }

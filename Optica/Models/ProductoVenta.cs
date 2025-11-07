@@ -1,18 +1,28 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace optica.Models
+namespace Optica.Models
 {
+    [Table("producto_venta")]
     public class ProductoVenta
     {
         [Key]
-        public int IdProductoventa { get; set; }
+        [Column("id_productoventa")]
+        public int IdProductoVenta { get; set; }
 
-        public int? IdProducto { get; set; }
-        public int? IdVenta { get; set; }
-        public int? Cantidad { get; set; }
+        [Column("id_venta")]
+        public int IdVenta { get; set; }
 
-        // Propiedades de navegación
-        // public virtual Producto Producto { get; set; }
-        // public virtual Venta Venta { get; set; }
+        [Column("id_producto")]
+        public int IdProducto { get; set; }
+
+        [Column("cantidad")]
+        public int Cantidad { get; set; }
+
+        [NotMapped] // Si NO tienes el campo precio_unitario en la BD, quitarlo del modelo o marcar NotMapped
+        public double? PrecioUnitario { get; set; }
+
+        public Venta Venta { get; set; }
+        public Producto Producto { get; set; }
     }
 }

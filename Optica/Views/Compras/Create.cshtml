@@ -1,28 +1,61 @@
-@model optica.Models.Compra
+@model Optica.Models.Compra
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Nueva Compra";
 }
 
-<h1>Create</h1>
+<h2>Nueva Compra</h2>
 
-<h4>Compra</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group">
+        <label asp-for="FechaCompra" class="control-label"></label>
+        <input asp-for="FechaCompra" class="form-control" type="date" />
+        <span asp-validation-for="FechaCompra" class="text-danger"></span>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="form-group">
+        <label asp-for="IdProveedor" class="control-label"></label>
+        <select asp-for="IdProveedor" asp-items="ViewBag.Proveedores" class="form-control"></select>
+    </div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+    <div class="form-group">
+        <label asp-for="IdProducto" class="control-label"></label>
+        <select asp-for="IdProducto" asp-items="ViewBag.Productos" class="form-control"></select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Cantidad" class="control-label"></label>
+        <input asp-for="Cantidad" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="PrecioUnitario" class="control-label"></label>
+        <input asp-for="PrecioUnitario" class="form-control" />
+        <span asp-validation-for="PrecioUnitario" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MetodoPago" class="control-label"></label>
+        <input asp-for="MetodoPago" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Estado" class="control-label"></label>
+        <select asp-for="Estado" class="form-control">
+            <option>Pendiente</option>
+            <option>Recibido</option>
+            <option>Anulado</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Observaciones" class="control-label"></label>
+        <textarea asp-for="Observaciones" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

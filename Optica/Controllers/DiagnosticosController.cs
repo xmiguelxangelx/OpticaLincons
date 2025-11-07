@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using optica.Models;
+using Optica.Models;
 
 namespace Optica.Controllers
 {
@@ -21,7 +21,7 @@ namespace Optica.Controllers
         // GET: Diagnosticos
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Diagnostico.ToListAsync());
+            return View(await _context.Diagnosticos.ToListAsync());
         }
 
         // GET: Diagnosticos/Details/5
@@ -32,7 +32,7 @@ namespace Optica.Controllers
                 return NotFound();
             }
 
-            var diagnostico = await _context.Diagnostico
+            var diagnostico = await _context.Diagnosticos
                 .FirstOrDefaultAsync(m => m.IdDiagnostico == id);
             if (diagnostico == null)
             {
@@ -72,7 +72,7 @@ namespace Optica.Controllers
                 return NotFound();
             }
 
-            var diagnostico = await _context.Diagnostico.FindAsync(id);
+            var diagnostico = await _context.Diagnosticos.FindAsync(id);
             if (diagnostico == null)
             {
                 return NotFound();
@@ -123,7 +123,7 @@ namespace Optica.Controllers
                 return NotFound();
             }
 
-            var diagnostico = await _context.Diagnostico
+            var diagnostico = await _context.Diagnosticos
                 .FirstOrDefaultAsync(m => m.IdDiagnostico == id);
             if (diagnostico == null)
             {
@@ -138,10 +138,10 @@ namespace Optica.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var diagnostico = await _context.Diagnostico.FindAsync(id);
+            var diagnostico = await _context.Diagnosticos.FindAsync(id);
             if (diagnostico != null)
             {
-                _context.Diagnostico.Remove(diagnostico);
+                _context.Diagnosticos.Remove(diagnostico);
             }
 
             await _context.SaveChangesAsync();
@@ -150,7 +150,7 @@ namespace Optica.Controllers
 
         private bool DiagnosticoExists(int id)
         {
-            return _context.Diagnostico.Any(e => e.IdDiagnostico == id);
+            return _context.Diagnosticos.Any(e => e.IdDiagnostico == id);
         }
     }
 }

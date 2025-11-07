@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using optica.Models;
+using Optica.Models;
 
 namespace Optica.Controllers
 {
@@ -21,7 +21,7 @@ namespace Optica.Controllers
         // GET: Citas
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Cita.ToListAsync());
+            return View(await _context.Citas.ToListAsync());
         }
 
         // GET: Citas/Details/5
@@ -32,7 +32,7 @@ namespace Optica.Controllers
                 return NotFound();
             }
 
-            var cita = await _context.Cita
+            var cita = await _context.Citas
                 .FirstOrDefaultAsync(m => m.IdCita == id);
             if (cita == null)
             {
@@ -72,7 +72,7 @@ namespace Optica.Controllers
                 return NotFound();
             }
 
-            var cita = await _context.Cita.FindAsync(id);
+            var cita = await _context.Citas.FindAsync(id);
             if (cita == null)
             {
                 return NotFound();
@@ -123,7 +123,7 @@ namespace Optica.Controllers
                 return NotFound();
             }
 
-            var cita = await _context.Cita
+            var cita = await _context.Citas
                 .FirstOrDefaultAsync(m => m.IdCita == id);
             if (cita == null)
             {
@@ -138,10 +138,10 @@ namespace Optica.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var cita = await _context.Cita.FindAsync(id);
+            var cita = await _context.Citas.FindAsync(id);
             if (cita != null)
             {
-                _context.Cita.Remove(cita);
+                _context.Citas.Remove(cita);
             }
 
             await _context.SaveChangesAsync();
@@ -150,7 +150,7 @@ namespace Optica.Controllers
 
         private bool CitaExists(int id)
         {
-            return _context.Cita.Any(e => e.IdCita == id);
+            return _context.Citas.Any(e => e.IdCita == id);
         }
     }
 }

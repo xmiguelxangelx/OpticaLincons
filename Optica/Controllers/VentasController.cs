@@ -1,11 +1,8 @@
-using System;
-using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Optica.Models;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using optica.Models;
 
 namespace Optica.Controllers
 {
@@ -21,23 +18,23 @@ namespace Optica.Controllers
         // GET: Ventas
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Venta.ToListAsync());
+            // Incluye nombres de paciente/empleado si existen en Persona
+            var ventas = await _context.Ventas
+                .AsNoTracking()
+                .ToListAsync();
+
+            return View(ventas);
         }
 
         // GET: Ventas/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var venta = await _context.Venta
+            var venta = await _context.Ventas
                 .FirstOrDefaultAsync(m => m.IdVenta == id);
-            if (venta == null)
-            {
-                return NotFound();
-            }
+
+            if (venta == null) return NotFound();
 
             return View(venta);
         }
@@ -45,15 +42,24 @@ namespace Optica.Controllers
         // GET: Ventas/Create
         public IActionResult Create()
         {
+            // Si quieres combos de Personas (opcional)
+            ViewBag.Pacientes = _context.Personas
+                .Where(p => p.Rol == "Cliente" && p.Activo)
+                .Select(p => new { p.IdPersona, Nombre = p.PrimerNombre + " " + p.PrimerApellido })
+                .ToList();
+
+            ViewBag.Empleados = _context.Personas
+                .Where(p => p.Rol != "Cliente" && p.Activo)
+                .Select(p => new { p.IdPersona, Nombre = p.PrimerNombre + " " + p.PrimerApellido })
+                .ToList();
+
             return View();
         }
 
         // POST: Ventas/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("IdVenta")] Venta venta)
+        public async Task<IActionResult> Create([Bind("Fecha,Total,Abono,FechaEntrega,IdUsuarioPaciente,IdUsuarioEmpleado")] Venta venta)
         {
             if (ModelState.IsValid)
             {
@@ -67,30 +73,20 @@ namespace Optica.Controllers
         // GET: Ventas/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var venta = await _context.Venta.FindAsync(id);
-            if (venta == null)
-            {
-                return NotFound();
-            }
+            var venta = await _context.Ventas.FindAsync(id);
+            if (venta == null) return NotFound();
+
             return View(venta);
         }
 
         // POST: Ventas/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("IdVenta")] Venta venta)
+        public async Task<IActionResult> Edit(int id, [Bind("IdVenta,Fecha,Total,Abono,FechaEntrega,IdUsuarioPaciente,IdUsuarioEmpleado")] Venta venta)
         {
-            if (id != venta.IdVenta)
-            {
-                return NotFound();
-            }
+            if (id != venta.IdVenta) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -101,14 +97,8 @@ namespace Optica.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!VentaExists(venta.IdVenta))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!await _context.Ventas.AnyAsync(e => e.IdVenta == id)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
@@ -118,17 +108,11 @@ namespace Optica.Controllers
         // GET: Ventas/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var venta = await _context.Venta
+            var venta = await _context.Ventas
                 .FirstOrDefaultAsync(m => m.IdVenta == id);
-            if (venta == null)
-            {
-                return NotFound();
-            }
+            if (venta == null) return NotFound();
 
             return View(venta);
         }
@@ -138,19 +122,13 @@ namespace Optica.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var venta = await _context.Venta.FindAsync(id);
+            var venta = await _context.Ventas.FindAsync(id);
             if (venta != null)
             {
-                _context.Venta.Remove(venta);
+                _context.Ventas.Remove(venta);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool VentaExists(int id)
-        {
-            return _context.Venta.Any(e => e.IdVenta == id);
         }
     }
 }

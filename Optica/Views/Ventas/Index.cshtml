@@ -1,29 +1,39 @@
-@model IEnumerable<optica.Models.Venta>
+@model IEnumerable<Optica.Models.Venta>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Ventas";
 }
 
-<h1>Index</h1>
+<h2>Ventas</h2>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Nueva Venta</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Abono</th>
+            <th>Fecha Entrega</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdVenta">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdVenta">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdVenta">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(item.Fecha?.ToString("dd/MM/yyyy"))</td>
+                <td>@item.Total</td>
+                <td>@item.Abono</td>
+                <td>@(item.FechaEntrega?.ToString("dd/MM/yyyy"))</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdVenta" class="btn btn-warning btn-sm">Editar</a> |
+                    <a asp-action="Details" asp-route-id="@item.IdVenta" class="btn btn-info btn-sm">Detalles</a> |
+                    <a asp-action="Delete" asp-route-id="@item.IdVenta" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

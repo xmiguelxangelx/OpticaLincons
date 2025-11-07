@@ -1,53 +1,31 @@
-@model IEnumerable<optica.Models.Diagnostico>
-
+@model IEnumerable<Optica.Models.Diagnostico>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Lista de Diagnósticos";
 }
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
+<h1>Diagnósticos</h1>
+<p><a asp-action="Create" class="btn btn-primary">Nuevo Diagnóstico</a></p>
+<table class="table table-bordered">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaEdicion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Observaciones)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IdHistoriaclinica)
-            </th>
+            <th>Descripción</th>
+            <th>Observaciones</th>
+            <th>Historia Clínica</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.FechaEdicion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Descripcion)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Observaciones)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.IdHistoriaclinica)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.IdDiagnostico">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.IdDiagnostico">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.IdDiagnostico">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Descripcion</td>
+                <td>@item.Observaciones</td>
+                <td>@item.IdHistoriaClinica</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.IdDiagnostico" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.IdDiagnostico" class="btn btn-info btn-sm">Detalles</a>
+                    <a asp-action="Delete" asp-route-id="@item.IdDiagnostico" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

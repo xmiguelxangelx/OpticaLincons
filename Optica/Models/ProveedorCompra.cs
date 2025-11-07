@@ -1,13 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace optica.Models
+namespace Optica.Models
 {
     public class ProveedorCompra
     {
         [Key]
-        public int IdProveedorcompra { get; set; }
+        public int IdProveedorCompra { get; set; }
 
-        public int? IdProveedorNit { get; set; }
-        public int? IdCompra { get; set; }
+        public int IdProveedorNit { get; set; }
+
+        public int IdCompra { get; set; }
     }
 }

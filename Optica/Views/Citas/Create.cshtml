@@ -1,28 +1,45 @@
-@model optica.Models.Cita
-
+@model Optica.Models.Cita
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Crear Cita";
 }
-
-<h1>Create</h1>
-
-<h4>Cita</h4>
+<h1>Crear Cita</h1>
 <hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group">
+        <label asp-for="Fecha"></label>
+        <input asp-for="Fecha" type="date" class="form-control" />
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="form-group">
+        <label asp-for="Hora"></label>
+        <input asp-for="Hora" type="time" class="form-control" />
+    </div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+    <div class="form-group">
+        <label asp-for="Motivo"></label>
+        <input asp-for="Motivo" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Estado"></label>
+        <select asp-for="Estado" class="form-control">
+            <option value="Pendiente">Pendiente</option>
+            <option value="Atendida">Atendida</option>
+            <option value="Cancelada">Cancelada</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="IdUsuarioPaciente">Paciente</label>
+        <input asp-for="IdUsuarioPaciente" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="IdHistoriaClinica">Historia Clínica</label>
+        <input asp-for="IdHistoriaClinica" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>

@@ -1,49 +1,11 @@
-@model optica.Models.Diagnostico
-
+@model Optica.Models.Diagnostico
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar Diagnóstico";
 }
-
-<h1>Edit</h1>
-
-<h4>Diagnostico</h4>
+<h1>Editar Diagnóstico</h1>
 <hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="IdDiagnostico" />
-            <div class="form-group">
-                <label asp-for="FechaEdicion" class="control-label"></label>
-                <input asp-for="FechaEdicion" class="form-control" />
-                <span asp-validation-for="FechaEdicion" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Descripcion" class="control-label"></label>
-                <input asp-for="Descripcion" class="form-control" />
-                <span asp-validation-for="Descripcion" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Observaciones" class="control-label"></label>
-                <input asp-for="Observaciones" class="form-control" />
-                <span asp-validation-for="Observaciones" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IdHistoriaclinica" class="control-label"></label>
-                <input asp-for="IdHistoriaclinica" class="form-control" />
-                <span asp-validation-for="IdHistoriaclinica" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+<form asp-action="Edit">
+    <input type="hidden" asp-for="IdDiagnostico" />
+    <partial name="Create" model="Model" />
+    <button type="submit" class="btn btn-success">Guardar cambios</button>
+</form>
